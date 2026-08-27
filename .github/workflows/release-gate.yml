@@ -1,0 +1,29 @@
+name: Release gate
+
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: Protected GitHub environment
+        required: true
+        type: choice
+        options:
+          - staging
+          - demo
+
+permissions:
+  contents: read
+
+jobs:
+  approval:
+    name: Verify protected release
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.target }}
+    steps:
+      - name: Check out exact release commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+      - name: Record approved release candidate
+        run: git show --no-patch --format='%H %s' HEAD

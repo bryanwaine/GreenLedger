@@ -1,0 +1,23 @@
+name: Backlog item
+description: Propose a scoped implementation item.
+title: "feat: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: outcome
+    attributes:
+      label: Intended outcome
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      description: Use objective, testable statements.
+    validations:
+      required: true
+  - type: textarea
+    id: constraints
+    attributes:
+      label: Security, data, or migration constraints
+      description: Reference approved decisions where applicable.

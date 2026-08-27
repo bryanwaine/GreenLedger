@@ -1,0 +1,1453 @@
+generator client {
+  provider        = "prisma-client"
+  output          = "../src/generated/prisma"
+  previewFeatures = ["partialIndexes"]
+}
+
+datasource db {
+  provider = "postgresql"
+  schemas  = ["greenledger"]
+}
+
+// Closed business vocabularies are database enums. User-facing labels remain
+// application concerns so these values can stay stable across the API and CSV format.
+
+enum AppUserStatus {
+  ACTIVE
+  ANONYMISED
+
+  @@map("app_user_status")
+  @@schema("greenledger")
+}
+
+enum OrganisationStatus {
+  ACTIVE
+  CLOSURE_PENDING
+  LIVE_DATA_DELETED
+  FULLY_EXPIRED
+
+  @@map("organisation_status")
+  @@schema("greenledger")
+}
+
+enum MembershipRole {
+  OPERATIONS_MANAGER
+  FINANCE_MANAGER
+  MANAGING_DIRECTOR
+
+  @@map("membership_role")
+  @@schema("greenledger")
+}
+
+enum MembershipStatus {
+  ACTIVE
+  REVOKED
+
+  @@map("membership_status")
+  @@schema("greenledger")
+}
+
+enum InvitationStatus {
+  PENDING
+  ACCEPTED
+  REVOKED
+  EXPIRED
+
+  @@map("invitation_status")
+  @@schema("greenledger")
+}
+
+enum EnergyType {
+  ELECTRICITY
+  NATURAL_GAS
+
+  @@map("energy_type")
+  @@schema("greenledger")
+}
+
+enum EnergyRecordKind {
+  STANDARD_BILL
+  CREDIT_ADJUSTMENT
+
+  @@map("energy_record_kind")
+  @@schema("greenledger")
+}
+
+enum DataCompleteness {
+  COMPLETE
+  INCOMPLETE
+
+  @@map("data_completeness")
+  @@schema("greenledger")
+}
+
+enum ReadingBasis {
+  ACTUAL
+  ESTIMATED
+  MIXED
+  UNKNOWN
+
+  @@map("reading_basis")
+  @@schema("greenledger")
+}
+
+enum SourceType {
+  SUPPLIER_BILL
+  SPREADSHEET_IMPORT
+  METER_READING
+  ADJUSTMENT
+
+  @@map("source_type")
+  @@schema("greenledger")
+}
+
+enum SourceCheckStatus {
+  UNCHECKED
+  CHECKED
+
+  @@map("source_check_status")
+  @@schema("greenledger")
+}
+
+enum CostReconciliationStatus {
+  UNRECONCILED
+  RECONCILED
+
+  @@map("cost_reconciliation_status")
+  @@schema("greenledger")
+}
+
+enum EnergyRecordLifecycle {
+  ACTIVE
+  SUPERSEDED
+  SOFT_DELETED
+
+  @@map("energy_record_lifecycle")
+  @@schema("greenledger")
+}
+
+enum EnergyRecordRelationshipType {
+  ADJUSTS
+  CORRECTS
+  SUPERSEDES
+
+  @@map("energy_record_relationship_type")
+  @@schema("greenledger")
+}
+
+enum CalculationStatus {
+  PENDING
+  RUNNING
+  SUCCEEDED
+  BLOCKED
+  FAILED
+
+  @@map("calculation_status")
+  @@schema("greenledger")
+}
+
+enum FactorDatasetStatus {
+  DRAFT
+  ACTIVE
+  SUPERSEDED
+
+  @@map("factor_dataset_status")
+  @@schema("greenledger")
+}
+
+enum EmissionScope {
+  SCOPE_1
+  SCOPE_2
+
+  @@map("emission_scope")
+  @@schema("greenledger")
+}
+
+enum FactorUnit {
+  KG_CO2E_PER_KWH
+
+  @@map("factor_unit")
+  @@schema("greenledger")
+}
+
+enum CalorificBasis {
+  GROSS_CV
+  NOT_APPLICABLE
+
+  @@map("calorific_basis")
+  @@schema("greenledger")
+}
+
+enum BaselineStatus {
+  NOT_READY
+  READY
+  CHANGE_PROPOSED
+  ACTIVE_LOCKED
+  SUPERSEDED
+
+  @@map("baseline_status")
+  @@schema("greenledger")
+}
+
+enum TemporaryImportStatus {
+  CREATED
+  UPLOADED
+  VALIDATING
+  REVIEW_READY
+  COMMITTING
+  COMMITTED
+  CANCELLED
+  EXPIRED
+  FAILED
+  CLEANUP_PENDING
+
+  @@map("temporary_import_status")
+  @@schema("greenledger")
+}
+
+enum ImportRowClassification {
+  VALID
+  INVALID
+  CONFIRMED_DUPLICATE
+  PROBABLE_DUPLICATE
+  OVERLAPPING_EXISTING_PERIOD
+
+  @@map("import_row_classification")
+  @@schema("greenledger")
+}
+
+enum AnomalyComparisonMethod {
+  PRIOR_YEAR_EQUIVALENT
+  MEDIAN_PREVIOUS_THREE
+
+  @@map("anomaly_comparison_method")
+  @@schema("greenledger")
+}
+
+enum AnomalyDirection {
+  HIGH
+  LOW
+
+  @@map("anomaly_direction")
+  @@schema("greenledger")
+}
+
+enum AnomalyConfidence {
+  HIGH
+  LIMITED
+
+  @@map("anomaly_confidence")
+  @@schema("greenledger")
+}
+
+enum AnomalyStatus {
+  OPEN
+  ACKNOWLEDGED
+  RESOLVED
+  DISMISSED
+  SUPERSEDED
+
+  @@map("anomaly_status")
+  @@schema("greenledger")
+}
+
+enum RecommendationPriority {
+  LOW
+  MEDIUM
+  HIGH
+
+  @@map("recommendation_priority")
+  @@schema("greenledger")
+}
+
+enum RecommendationSetStatus {
+  ACTIVE
+  SUPERSEDED
+
+  @@map("recommendation_set_status")
+  @@schema("greenledger")
+}
+
+enum AiRequestStatus {
+  REQUESTED
+  PROCESSING
+  FAILED
+  REJECTED
+  AVAILABLE
+
+  @@map("ai_request_status")
+  @@schema("greenledger")
+}
+
+enum EnhancementStatus {
+  AVAILABLE
+  ACCEPTED
+  DISMISSED
+
+  @@map("enhancement_status")
+  @@schema("greenledger")
+}
+
+enum ReportPeriodType {
+  MONTHLY
+  QUARTERLY
+  ANNUAL
+  CUSTOM
+
+  @@map("report_period_type")
+  @@schema("greenledger")
+}
+
+enum ReportSnapshotDataScope {
+  REPORT_ONLY
+  REPORT_WITH_CSV
+
+  @@map("report_snapshot_data_scope")
+  @@schema("greenledger")
+}
+
+enum ReportExportFormat {
+  PDF
+  CSV
+
+  @@map("report_export_format")
+  @@schema("greenledger")
+}
+
+enum ExportStatus {
+  QUEUED
+  GENERATING
+  SUCCEEDED
+  FAILED
+  EXPIRED
+  CLEANUP_PENDING
+
+  @@map("export_status")
+  @@schema("greenledger")
+}
+
+enum OrganisationExportScope {
+  STANDARD
+  FINAL_BEFORE_CLOSURE
+
+  @@map("organisation_export_scope")
+  @@schema("greenledger")
+}
+
+enum ClosureExceptionScope {
+  LIVE_DATA_DELETION
+  BACKUP_EXPIRY
+
+  @@map("closure_exception_scope")
+  @@schema("greenledger")
+}
+
+enum ClosureStatus {
+  RECOVERY_OPEN
+  REACTIVATED
+  LIVE_DATA_DELETED
+  BACKUP_RETENTION
+  EXCEPTION_ACTIVE
+  FULLY_EXPIRED
+
+  @@map("closure_status")
+  @@schema("greenledger")
+}
+
+enum AuditActorType {
+  USER
+  SYSTEM
+
+  @@map("audit_actor_type")
+  @@schema("greenledger")
+}
+
+enum AuditCategory {
+  ACCESS
+  ORGANISATION
+  ENERGY
+  CALCULATION
+  IMPORT
+  INSIGHT
+  REPORT
+  AI
+  LIFECYCLE
+  SECURITY
+
+  @@map("audit_category")
+  @@schema("greenledger")
+}
+
+enum ScheduledJobStatus {
+  RUNNING
+  SUCCEEDED
+  PARTIAL_FAILURE
+  FAILED
+  ABANDONED
+
+  @@map("scheduled_job_status")
+  @@schema("greenledger")
+}
+
+enum RateLimitOperation {
+  CSV_VALIDATION
+  REPORT_GENERATION
+  ORGANISATION_DATA_EXPORT
+  INVITATION
+  CLOSURE_CONFIRMATION
+  AI_ENHANCEMENT
+
+  @@map("rate_limit_operation")
+  @@schema("greenledger")
+}
+
+enum RateLimitScope {
+  USER
+  ORGANISATION
+
+  @@map("rate_limit_scope")
+  @@schema("greenledger")
+}
+
+model AppUser {
+  id              String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  authSubject     String?       @unique(map: "uq_app_users_auth_subject") @map("auth_subject") @db.Uuid
+  email           String?       @db.VarChar(320)
+  emailNormalised String?       @unique(map: "uq_app_users_email_normalised") @map("email_normalised") @db.VarChar(320)
+  displayName     String?       @map("display_name") @db.VarChar(120)
+  status          AppUserStatus @default(ACTIVE)
+  anonymiseAfter  DateTime?     @map("anonymise_after") @db.Timestamptz(6)
+  anonymisedAt    DateTime?     @map("anonymised_at") @db.Timestamptz(6)
+  createdAt       DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime      @updatedAt @map("updated_at") @db.Timestamptz(6)
+  version         Int           @default(1)
+
+  memberships         Membership[]
+  acceptedInvitations Invitation[] @relation("InvitationAcceptedUser")
+
+  @@map("app_users")
+  @@schema("greenledger")
+}
+
+model Organisation {
+  id        String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name      String?            @db.VarChar(160)
+  status    OrganisationStatus @default(ACTIVE)
+  timezone  String?            @default("Europe/London") @db.VarChar(64)
+  createdAt DateTime           @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime           @updatedAt @map("updated_at") @db.Timestamptz(6)
+  version   Int                @default(1)
+
+  businessProfile        BusinessProfile?
+  setting                OrganisationSetting?
+  memberships            Membership[]
+  invitations            Invitation[]
+  energyRecords          EnergyRecord[]
+  energyRecordRevisions  EnergyRecordRevision[]
+  costBreakdowns         CostBreakdown[]
+  energyRelationships    EnergyRecordRelationship[]
+  calculationRuns        CalculationRun[]
+  calendarAllocations    CalendarAllocation[]
+  emissionCalculations   EmissionCalculation[]
+  baselines              Baseline[]
+  baselineAllocations    BaselineAllocation[]
+  baselineFactorDatasets BaselineFactorDataset[]
+  temporaryImports       TemporaryImportUpload[]
+  importRowResults       ImportRowResult[]
+  importBatches          ImportBatch[]
+  anomalies              UsageAnomaly[]
+  investigationNotes     InvestigationNote[]
+  recommendations        Recommendation[]
+  recommendationSets     RecommendationSet[]
+  aiEnhancementRequests  AiEnhancementRequest[]
+  enhancements           RecommendationEnhancement[]
+  reportSnapshots        ReportSnapshot[]
+  reportExports          ReportExport[]
+  auditEvents            AuditEvent[]
+  dataExports            OrganisationDataExport[]
+  closureProcesses       OrganisationClosure[]
+
+  @@index([status], map: "ix_organisations_status")
+  @@map("organisations")
+  @@schema("greenledger")
+}
+
+model Membership {
+  id                        String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organisationId            String           @map("organisation_id") @db.Uuid
+  userId                    String           @map("user_id") @db.Uuid
+  role                      MembershipRole
+  status                    MembershipStatus @default(ACTIVE)
+  activatedAt               DateTime         @default(now()) @map("activated_at") @db.Timestamptz(6)
+  revokedAt                 DateTime?        @map("revoked_at") @db.Timestamptz(6)
+  revokedByMembershipId     String?          @map("revoked_by_membership_id") @db.Uuid
+  revocationReason          String?          @map("revocation_reason") @db.Text
+  reactivatedAt             DateTime?        @map("reactivated_at") @db.Timestamptz(6)
+  reactivatedByMembershipId String?          @map("reactivated_by_membership_id") @db.Uuid
+  createdAt                 DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt                 DateTime         @updatedAt @map("updated_at") @db.Timestamptz(6)
+  version                   Int              @default(1)
+
+  organisation                        Organisation                @relation(fields: [organisationId], references: [id], onDelete: Cascade)
+  user                                AppUser                     @relation(fields: [userId], references: [id], onDelete: Restrict)
+  revokedBy                           Membership?                 @relation("MembershipRevocation", fields: [revokedByMembershipId], references: [id], onDelete: SetNull)
+  revokedMemberships                  Membership[]                @relation("MembershipRevocation")
+  reactivatedBy                       Membership?                 @relation("MembershipReactivation", fields: [reactivatedByMembershipId], references: [id], onDelete: SetNull)
+  reactivatedMemberships              Membership[]                @relation("MembershipReactivation")
+  invitationsIssued                   Invitation[]                @relation("InvitationInvitedBy")
+  invitationsRevoked                  Invitation[]                @relation("InvitationRevokedBy")
+  acceptedInvitations                 Invitation[]                @relation("InvitationAcceptedMembership")
+  businessProfilesUpdated             BusinessProfile[]           @relation("BusinessProfileUpdatedBy")
+  aiSettingsEnabled                   OrganisationSetting[]       @relation("OrganisationAiEnabledBy")
+  aiSettingsDisabled                  OrganisationSetting[]       @relation("OrganisationAiDisabledBy")
+  energyRecordsCreated                EnergyRecord[]              @relation("EnergyRecordCreatedBy")
+  energyRecordsUpdated                EnergyRecord[]              @relation("EnergyRecordUpdatedBy")
+  energyRecordsSourceChecked          EnergyRecord[]              @relation("EnergyRecordSourceCheckedBy")
+  energyRecordsCostReconciled         EnergyRecord[]              @relation("EnergyRecordCostReconciledBy")
+  energyRecordsDeleted                EnergyRecord[]              @relation("EnergyRecordDeletedBy")
+  energyRecordsRestored               EnergyRecord[]              @relation("EnergyRecordRestoredBy")
+  energyRevisionsCreated              EnergyRecordRevision[]      @relation("EnergyRevisionCreatedBy")
+  energyRelationshipsCreated          EnergyRecordRelationship[]  @relation("EnergyRelationshipCreatedBy")
+  calculationRunsRequested            CalculationRun[]            @relation("CalculationRunRequestedBy")
+  baselinesActivated                  Baseline[]                  @relation("BaselineActivatedBy")
+  temporaryImportsUploaded            TemporaryImportUpload[]     @relation("TemporaryImportUploadedBy")
+  importBatchesCommitted              ImportBatch[]               @relation("ImportBatchCommittedBy")
+  investigationNotesAuthored          InvestigationNote[]         @relation("InvestigationNoteAuthor")
+  aiEnhancementRequestsMade           AiEnhancementRequest[]      @relation("AiRequestRequestedBy")
+  recommendationEnhancementsAccepted  RecommendationEnhancement[] @relation("EnhancementAcceptedBy")
+  recommendationEnhancementsDismissed RecommendationEnhancement[] @relation("EnhancementDismissedBy")
+  reportSnapshotsCreated              ReportSnapshot[]            @relation("ReportSnapshotCreatedBy")
+  reportExportsRequested              ReportExport[]              @relation("ReportExportRequestedBy")
+  auditEvents                         AuditEvent[]                @relation("AuditEventActor")
+  organisationDataExportsRequested    OrganisationDataExport[]    @relation("OrganisationDataExportRequestedBy")
+  closuresRequested                   OrganisationClosure[]       @relation("OrganisationClosureRequestedBy")
+  closuresReactivated                 OrganisationClosure[]       @relation("OrganisationClosureReactivatedBy")
+  anomalyStatusesChanged              UsageAnomaly[]              @relation("AnomalyStatusChangedBy")
+
+  @@unique([organisationId, userId], map: "uq_memberships_organisation_user")
+  @@unique([organisationId, id], map: "uq_memberships_organisation_id")
+  @@index([userId, status], map: "ix_memberships_user_status")
+  @@index([organisationId, status, role], map: "ix_memberships_org_status_role")
+  @@map("memberships")
+  @@schema("greenledger")
+}
+
+model Invitation {
+  id                    String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organisationId        String           @map("organisation_id") @db.Uuid
+  invitedByMembershipId String           @map("invited_by_membership_id") @db.Uuid
+  acceptedUserId        String?          @map("accepted_user_id") @db.Uuid
+  acceptedMembershipId  String?          @unique(map: "uq_invitations_accepted_membership") @map("accepted_membership_id") @db.Uuid
+  revokedByMembershipId String?          @map("revoked_by_membership_id") @db.Uuid
+  email                 String           @db.VarChar(320)
+  emailNormalised       String           @map("email_normalised") @db.VarChar(320)
+  role                  MembershipRole
+  status                InvitationStatus @default(PENDING)
+  tokenDigest           String           @unique(map: "uq_invitations_token_digest") @map("token_digest") @db.Char(64)
+  expiresAt             DateTime         @map("expires_at") @db.Timestamptz(6)
+  acceptedAt            DateTime?        @map("accepted_at") @db.Timestamptz(6)
+  revokedAt             DateTime?        @map("revoked_at") @db.Timestamptz(6)
+  createdAt             DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt             DateTime         @updatedAt @map("updated_at") @db.Timestamptz(6)
+  version               Int              @default(1)
+
+  organisation       Organisation @relation(fields: [organisationId], references: [id], onDelete: Cascade)
+  invitedBy          Membership   @relation("InvitationInvitedBy", fields: [invitedByMembershipId], references: [id], onDelete: Restrict)
+  acceptedUser       AppUser?     @relation("InvitationAcceptedUser", fields: [acceptedUserId], references: [id], onDelete: SetNull)
+  acceptedMembership Membership?  @relation("InvitationAcceptedMembership", fields: [acceptedMembershipId], references: [id], onDelete: SetNull)
+  revokedBy          Membership?  @relation("InvitationRevokedBy", fields: [revokedByMembershipId], references: [id], onDelete: SetNull)
+
+  @@unique([organisationId, emailNormalised], map: "uq_invitations_pending_email", where: raw("\"status\" = 'PENDING'"))
+  @@index([organisationId, emailNormalised, status], map: "ix_invitations_org_email_status")
+  @@index([status, expiresAt], map: "ix_invitations_status_expiry")
+  @@map("invitations")
+  @@schema("greenledger")
+}
+
+model BusinessProfile {
+  organisationId        String   @id @map("organisation_id") @db.Uuid
+  industry              String?  @db.VarChar(120)
+  primaryLocation       String?  @map("primary_location") @db.VarChar(200)
+  employeeCount         Int?     @map("employee_count")
+  premisesType          String?  @map("premises_type") @db.VarChar(120)
+  updatedByMembershipId String?  @map("updated_by_membership_id") @db.Uuid
+  createdAt             DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt             DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+  version               Int      @default(1)
+
+  organisation Organisation @relation(fields: [organisationId], references: [id], onDelete: Cascade)
+  updatedBy    Membership?  @relation("BusinessProfileUpdatedBy", fields: [updatedByMembershipId], references: [id], onDelete: SetNull)
+
+  @@map("business_profiles")
+  @@schema("greenledger")
+}
+
+model OrganisationSetting {
+  organisationId           String    @id @map("organisation_id") @db.Uuid
+  aiEnabled                Boolean   @default(false) @map("ai_enabled")
+  aiDisclosureVersion      String?   @map("ai_disclosure_version") @db.VarChar(40)
+  providerReviewVersion    String?   @map("provider_review_version") @db.VarChar(40)
+  aiEnabledAt              DateTime? @map("ai_enabled_at") @db.Timestamptz(6)
+  aiEnabledByMembershipId  String?   @map("ai_enabled_by_membership_id") @db.Uuid
+  aiDisabledAt             DateTime? @map("ai_disabled_at") @db.Timestamptz(6)
+  aiDisabledByMembershipId String?   @map("ai_disabled_by_membership_id") @db.Uuid
+  createdAt                DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt                DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  version                  Int       @default(1)
+
+  organisation Organisation @relation(fields: [organisationId], references: [id], onDelete: Cascade)
+  aiEnabledBy  Membership?  @relation("OrganisationAiEnabledBy", fields: [aiEnabledByMembershipId], references: [id], onDelete: SetNull)
+  aiDisabledBy Membership?  @relation("OrganisationAiDisabledBy", fields: [aiDisabledByMembershipId], references: [id], onDelete: SetNull)
+
+  @@map("organisation_settings")
+  @@schema("greenledger")
+}
+
+model EnergyRecord {
+  id                           String                   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organisationId               String                   @map("organisation_id") @db.Uuid
+  energyType                   EnergyType               @map("energy_type")
+  recordKind                   EnergyRecordKind         @default(STANDARD_BILL) @map("record_kind")
+  supplier                     String                   @db.VarChar(160)
+  supplierNormalised           String                   @map("supplier_normalised") @db.VarChar(160)
+  billingStartDate             DateTime                 @map("billing_start_date") @db.Date
+  billingEndDate               DateTime                 @map("billing_end_date") @db.Date
+  consumptionKwh               Decimal                  @map("consumption_kwh") @db.Decimal(18, 3)
+  finalAmountGbp               Decimal                  @map("final_amount_gbp") @db.Decimal(14, 2)
+  completeness                 DataCompleteness
+  readingBasis                 ReadingBasis             @map("reading_basis")
+  sourceType                   SourceType               @map("source_type")
+  invoiceNumber                String?                  @map("invoice_number") @db.VarChar(120)
+  invoiceNumberNormalised      String?                  @map("invoice_number_normalised") @db.VarChar(120)
+  sourceReference              String?                  @map("source_reference") @db.VarChar(500)
+  accountAlias                 String?                  @map("account_alias") @db.VarChar(80)
+  meterIdentifier              String?                  @map("meter_identifier") @db.VarChar(120)
+  meterIdentifierNormalised    String?                  @map("meter_identifier_normalised") @db.VarChar(120)
+  contextNote                  String?                  @map("context_note") @db.Text
+  adjustmentExplanation        String?                  @map("adjustment_explanation") @db.Text
+  duplicateFingerprint         String                   @map("duplicate_fingerprint") @db.Char(64)
+  lifecycleStatus              EnergyRecordLifecycle    @default(ACTIVE) @map("lifecycle_status")
+  preDeleteLifecycleStatus     EnergyRecordLifecycle?   @map("pre_delete_lifecycle_status")
+  version                      Int                      @default(1)
+  currentSourceRevisionNumber  Int                      @default(1) @map("current_source_revision_number")
+  activeCalculationRunId       String?                  @unique(map: "uq_energy_records_active_calculation") @map("active_calculation_run_id") @db.Uuid
+  sourceCheckStatus            SourceCheckStatus        @default(UNCHECKED) @map("source_check_status")
+  sourceCheckedAt              DateTime?                @map("source_checked_at") @db.Timestamptz(6)
+  sourceCheckedByMembershipId  String?                  @map("source_checked_by_membership_id") @db.Uuid
+  costReconciliationStatus     CostReconciliationStatus @default(UNRECONCILED) @map("cost_reconciliation_status")
+  costReconciledAt             DateTime?                @map("cost_reconciled_at") @db.Timestamptz(6)
+  costReconciledByMembershipId String?                  @map("cost_reconciled_by_membership_id") @db.Uuid
+  importBatchId                String?                  @map("import_batch_id") @db.Uuid
+  createdByMembershipId        String                   @map("created_by_membership_id") @db.Uuid
+  updatedByMembershipId        String                   @map("updated_by_membership_id") @db.Uuid
+  deletedAt                    DateTime?                @map("deleted_at") @db.Timestamptz(6)
+  purgeAfter                   DateTime?                @map("purge_after") @db.Timestamptz(6)
+  deletedByMembershipId        String?                  @map("deleted_by_membership_id") @db.Uuid
+  restoredAt                   DateTime?                @map("restored_at") @db.Timestamptz(6)
+  restoredByMembershipId       String?                  @map("restored_by_membership_id") @db.Uuid
+  createdAt                    DateTime                 @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt                    DateTime                 @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  organisation          Organisation               @relation(fields: [organisationId], references: [id], onDelete: Cascade)
+  costBreakdown         CostBreakdown?
+  revisions             EnergyRecordRevision[]
+  relationshipsAsSource EnergyRecordRelationship[] @relation("EnergyRelationshipSource")
+  relationshipsAsTarget EnergyRecordRelationship[] @relation("EnergyRelationshipTarget")
+  calculationRuns       CalculationRun[]           @relation("EnergyRecordCalculationRuns")
+  activeCalculationRun  CalculationRun?            @relation("ActiveCalculationRun", fields: [activeCalculationRunId], references: [id], onDelete: SetNull)
+  importBatch           ImportBatch?               @relation(fields: [organisationId, importBatchId], references: [organisationId, id], onDelete: Restrict)
+  createdBy             Membership                 @relation("EnergyRecordCreatedBy", fields: [createdByMembershipId], references: [id], onDelete: Restrict)
+  updatedBy             Membership                 @relation("EnergyRecordUpdatedBy", fields: [updatedByMembershipId], references: [id], onDelete: Restrict)
+  sourceCheckedBy       Membership?                @relation("EnergyRecordSourceCheckedBy", fields: [sourceCheckedByMembershipId], references: [id], onDelete: SetNull)
+  costReconciledBy      Membership?                @relation("EnergyRecordCostReconciledBy", fields: [costReconciledByMembershipId], references: [id], onDelete: SetNull)
+  deletedBy             Membership?                @relation("EnergyRecordDeletedBy", fields: [deletedByMembershipId], references: [id], onDelete: SetNull)
+  restoredBy            Membership?                @relation("EnergyRecordRestoredBy", fields: [restoredByMembershipId], references: [id], onDelete: SetNull)
+  importConflictRows    ImportRowResult[]          @relation("ImportRowExistingRecord")
+
+  @@unique([organisationId, id], map: "uq_energy_records_organisation_id")
+  @@unique([organisationId, supplierNormalised, invoiceNumberNormalised], map: "uq_energy_records_active_invoice", where: raw("\"lifecycle_status\" = 'ACTIVE'"))
+  @@index([organisationId, billingEndDate(sort: Desc)], map: "ix_energy_records_org_billing_end")
+  @@index([organisationId, energyType, billingStartDate, billingEndDate], map: "ix_energy_records_org_type_period")
+  @@index([organisationId, meterIdentifierNormalised, billingStartDate, billingEndDate], map: "ix_energy_records_org_meter_period")
+  @@index([organisationId, duplicateFingerprint], map: "ix_energy_records_org_fingerprint")
+  @@index([lifecycleStatus, purgeAfter], map: "ix_energy_records_lifecycle_purge")
+  @@map("energy_records")
+  @@schema("greenledger")
+}
+
+model CostBreakdown {
+  energyRecordId          String   @id @map("energy_record_id") @db.Uuid
+  organisationId          String   @map("organisation_id") @db.Uuid
+  consumptionChargeGbp    Decimal? @map("consumption_charge_gbp") @db.Decimal(14, 2)
+  standingChargeGbp       Decimal? @map("standing_charge_gbp") @db.Decimal(14, 2)
+  vatGbp                  Decimal? @map("vat_gbp") @db.Decimal(14, 2)
+  leviesGbp               Decimal? @map("levies_gbp") @db.Decimal(14, 2)
+  discountsAdjustmentsGbp Decimal? @map("discounts_adjustments_gbp") @db.Decimal(14, 2)
+  version                 Int      @default(1)
+  createdAt               DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt               DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  organisation Organisation @relation(fields: [organisationId], references: [id], onDelete: Cascade)
+  energyRecord EnergyRecord @relation(fields: [organisationId, energyRecordId], references: [organisationId, id], onDelete: Cascade)
+
+  @@unique([organisationId, energyRecordId], map: "uq_cost_breakdowns_org_record")
+  @@map("cost_breakdowns")
+  @@schema("greenledger")
+}
+
+model EnergyRecordRevision {
+  id                      String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organisationId          String           @map("organisation_id") @db.Uuid
+  energyRecordId          String           @map("energy_record_id") @db.Uuid
+  revisionNumber          Int              @map("revision_number")
+  energyType              EnergyType       @map("energy_type")
+  recordKind              EnergyRecordKind @map("record_kind")
+  supplier                String           @db.VarChar(160)
+  supplierNormalised      String           @map("supplier_normalised") @db.VarChar(160)
+  billingStartDate        DateTime         @map("billing_start_date") @db.Date
+  billingEndDate          DateTime         @map("billing_end_date") @db.Date
+  consumptionKwh          Decimal          @map("consumption_kwh") @db.Decimal(18, 3)
+  finalAmountGbp          Decimal          @map("final_amount_gbp") @db.Decimal(14, 2)
+  completeness            DataCompleteness
+  readingBasis            ReadingBasis     @map("reading_basis")
+  sourceType              SourceType       @map("source_type")
+  invoiceNumber           String?          @map("invoice_number") @db.VarChar(120)
+  sourceReference         String?          @map("source_reference") @db.VarChar(500)
+  accountAlias            String?          @map("account_alias") @db.VarChar(80)
+  meterIdentifier         String?          @map("meter_identifier") @db.VarChar(120)
+  contextNote             String?          @map("context_note") @db.Text
+  adjustmentExplanation   String?          @map("adjustment_explanation") @db.Text
+  consumptionChargeGbp    Decimal?         @map("consumption_charge_gbp") @db.Decimal(14, 2)
+  standingChargeGbp       Decimal?         @map("standing_charge_gbp") @db.Decimal(14, 2)
+  vatGbp                  Decimal?         @map("vat_gbp") @db.Decimal(14, 2)
+  leviesGbp               Decimal?         @map("levies_gbp") @db.Decimal(14, 2)
+  discountsAdjustmentsGbp Decimal?         @map("discounts_adjustments_gbp") @db.Decimal(14, 2)
+  createdByMembershipId   String           @map("created_by_membership_id") @db.Uuid
+  changeReason            String?          @map("change_reason") @db.Text
+  createdAt               DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  organisation    Organisation     @relation(fields: [organisationId], references: [id], onDelete: Cascade)
+  energyRecord    EnergyRecord     @relation(fields: [organisationId, energyRecordId], references: [organisationId, id], onDelete: Cascade)
+  createdBy       Membership       @relation("EnergyRevisionCreatedBy", fields: [createdByMembershipId], references: [id], onDelete: Restrict)
+  calculationRuns CalculationRun[]
+
+  @@unique([energyRecordId, revisionNumber], map: "uq_energy_revisions_record_number")
+  @@unique([organisationId, id], map: "uq_energy_revisions_org_id")
+  @@unique([organisationId, id, energyRecordId, revisionNumber], map: "uq_energy_revisions_run_reference")
+  @@index([organisationId, energyRecordId, revisionNumber(sort: Desc)], map: "ix_energy_revisions_org_record_number")
+  @@map("energy_record_revisions")
+  @@schema("greenledger")
+}
+
+model EnergyRecordRelationship {
+  id                    String                       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organisationId        String                       @map("organisation_id") @db.Uuid
+  sourceRecordId        String                       @map("source_record_id") @db.Uuid
+  targetRecordId        String                       @map("target_record_id") @db.Uuid
+  relationshipType      EnergyRecordRelationshipType @map("relationship_type")
+  reason                String                       @db.Text
+  createdByMembershipId String                       @map("created_by_membership_id") @db.Uuid
+  createdAt             DateTime                     @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  organisation Organisation @relation(fields: [organisationId], references: [id], onDelete: Cascade)
+  sourceRecord EnergyRecord @relation("EnergyRelationshipSource", fields: [organisationId, sourceRecordId], references: [organisationId, id], onDelete: Cascade)
+  targetRecord EnergyRecord @relation("EnergyRelationshipTarget", fields: [organisationId, targetRecordId], references: [organisationId, id], onDelete: Restrict)
+  createdBy    Membership   @relation("EnergyRelationshipCreatedBy", fields: [createdByMembershipId], references: [id], onDelete: Restrict)
+
+  @@unique([sourceRecordId, targetRecordId, relationshipType], map: "uq_energy_relationships_pair_type")
+  @@index([organisationId, targetRecordId], map: "ix_energy_relationships_org_target")
+  @@map("energy_record_relationships")
+  @@schema("greenledger")
+}
+
+model CalculationRun {
+  id                         String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organisationId             String            @map("organisation_id") @db.Uuid
+  energyRecordId             String            @map("energy_record_id") @db.Uuid
+  sourceRevisionId           String            @map("source_revision_id") @db.Uuid
+  sourceRevisionNumber       Int               @map("source_revision_number")
+  runNumber                  Int               @map("run_number")
+  allocationMethodVersion    String            @map("allocation_method_version") @db.VarChar(40)
+  calculationMethodVersion   String            @map("calculation_method_version") @db.VarChar(40)
+  factorSelectionFingerprint String            @map("factor_selection_fingerprint") @db.Char(64)
+  idempotencyKey             String            @map("idempotency_key") @db.VarChar(100)
+  status                     CalculationStatus @default(PENDING)
+  requestedByMembershipId    String?           @map("requested_by_membership_id") @db.Uuid
+  blockedReasonCode          String?           @map("blocked_reason_code") @db.VarChar(80)
+  failureCode                String?           @map("failure_code") @db.VarChar(80)
+  createdAt                  DateTime          @default(now()) @map("created_at") @db.Timestamptz(6)
+  startedAt                  DateTime?         @map("started_at") @db.Timestamptz(6)
+  completedAt                DateTime?         @map("completed_at") @db.Timestamptz(6)
+
+  organisation          Organisation         @relation(fields: [organisationId], references: [id], onDelete: Cascade)
+  energyRecord          EnergyRecord         @relation("EnergyRecordCalculationRuns", fields: [organisationId, energyRecordId], references: [organisationId, id], onDelete: Cascade)
+  sourceRevision        EnergyRecordRevision @relation(fields: [organisationId, sourceRevisionId, energyRecordId, sourceRevisionNumber], references: [organisationId, id, energyRecordId, revisionNumber], onDelete: Restrict)
+  requestedBy           Membership?          @relation("CalculationRunRequestedBy", fields: [requestedByMembershipId], references: [id], onDelete: SetNull)
+  activeForEnergyRecord EnergyRecord?        @relation("ActiveCalculationRun")
+  allocations           CalendarAllocation[]
+
+  @@unique([organisationId, id], map: "uq_calculation_runs_org_id")
+  @@unique([energyRecordId, runNumber], map: "uq_calculation_runs_record_number")
+  @@unique([organisationId, idempotencyKey], map: "uq_calculation_runs_org_idempotency")
+  @@index([organisationId, energyRecordId, status, createdAt(sort: Desc)], map: "ix_calculation_runs_org_record_status")
+  @@map("calculation_runs")
+  @@schema("greenledger")
+}
+
+model CalendarAllocation {
+  id                               String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organisationId                   String   @map("organisation_id") @db.Uuid
+  calculationRunId                 String   @map("calculation_run_id") @db.Uuid
+  analysisMonth                    DateTime @map("analysis_month") @db.Date
+  segmentStartDate                 DateTime @map("segment_start_date") @db.Date
+  segmentEndDate                   DateTime @map("segment_end_date") @db.Date
+  coveredDays                      Int      @map("covered_days")
+  billingDays                      Int      @map("billing_days")
+  allocatedKwh                     Decimal  @map("allocated_kwh") @db.Decimal(20, 6)
+  allocatedCostGbp                 Decimal  @map("allocated_cost_gbp") @db.Decimal(20, 6)
+  allocatedConsumptionChargeGbp    Decimal? @map("allocated_consumption_charge_gbp") @db.Decimal(20, 6)
+  allocatedStandingChargeGbp       Decimal? @map("allocated_standing_charge_gbp") @db.Decimal(20, 6)
+  allocatedVatGbp                  Decimal? @map("allocated_vat_gbp") @db.Decimal(20, 6)
+  allocatedLeviesGbp               Decimal? @map("allocated_levies_gbp") @db.Decimal(20, 6)
+  allocatedDiscountsAdjustmentsGbp Decimal? @map("allocated_discounts_adjustments_gbp") @db.Decimal(20, 6)
+  calculatedAt                     DateTime @default(now()) @map("calculated_at") @db.Timestamptz(6)
+
+  organisation         Organisation          @relation(fields: [organisationId], references: [id], onDelete: Cascade)
+  calculationRun       CalculationRun        @relation(fields: [organisationId, calculationRunId], references: [organisationId, id], onDelete: Cascade)
+  emissionCalculations EmissionCalculation[]
+  baselineLinks        BaselineAllocation[]
+
+  @@unique([organisationId, id], map: "uq_calendar_allocations_org_id")
+  @@unique([calculationRunId, analysisMonth], map: "uq_calendar_allocations_run_month")
+  @@index([organisationId, analysisMonth], map: "ix_calendar_allocations_org_month")
+  @@map("calendar_allocations")
+  @@schema("greenledger")
+}
+
+model EmissionFactorDataset {
+  id                   String              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name                 String              @db.VarChar(200)
+  sourcePublisher      String              @map("source_publisher") @db.VarChar(160)
+  sourceUrl            String              @map("source_url") @db.VarChar(1000)
+  sourceFileName       String              @map("source_file_name") @db.VarChar(255)
+  sourceFileChecksum   String              @unique(map: "uq_factor_datasets_checksum") @map("source_file_checksum") @db.Char(64)
+  publicationYear      Int                 @map("publication_year")
+  datasetVersion       String              @map("dataset_version") @db.VarChar(80)
+  status               FactorDatasetStatus @default(DRAFT)
+  reviewSummary        Json                @map("review_summary") @db.JsonB
+  reviewedByIdentifier String?             @map("reviewed_by_identifier") @db.VarChar(160)
+  reviewedAt           DateTime?           @map("reviewed_at") @db.Timestamptz(6)
+  importedAt           DateTime            @default(now()) @map("imported_at") @db.Timestamptz(6)
+  activatedAt          DateTime?           @map("activated_at") @db.Timestamptz(6)
+
+  factors              EmissionFactor[]
+  emissionCalculations EmissionCalculation[]
+  baselineLinks        BaselineFactorDataset[]
+
+  @@unique([publicationYear], map: "uq_factor_datasets_active_year", where: raw("\"status\" = 'ACTIVE'"))
+  @@index([status, publicationYear(sort: Desc)], map: "ix_factor_datasets_status_year")
+  @@map("emission_factor_datasets")
+  @@schema("greenledger")
+}
+
+model EmissionFactor {
+  id                 String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  datasetId          String         @map("dataset_id") @db.Uuid
+  factorKey          String         @map("factor_key") @db.VarChar(160)
+  energyType         EnergyType     @map("energy_type")
+  scope              EmissionScope
+  factorYear         Int            @map("factor_year")
+  factorValue        Decimal        @map("factor_value") @db.Decimal(20, 12)
+  factorUnit         FactorUnit     @map("factor_unit")
+  calorificBasis     CalorificBasis @map("calorific_basis")
+  sourceRowReference String?        @map("source_row_reference") @db.VarChar(160)
+  createdAt          DateTime       @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  dataset              EmissionFactorDataset @relation(fields: [datasetId], references: [id], onDelete: Restrict)
+  emissionCalculations EmissionCalculation[]
+
+  @@unique([datasetId, id], map: "uq_emission_factors_dataset_id")
+  @@unique([datasetId, factorKey], map: "uq_emission_factors_dataset_key")
+  @@unique([datasetId, energyType, scope, factorYear, calorificBasis], map: "uq_emission_factors_dimensions")
+  @@index([energyType, scope, factorYear], map: "ix_emission_factors_type_scope_year")
+  @@map("emission_factors")
+  @@schema("greenledger")
+}
+
+model EmissionCalculation {
+  id                 String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organisationId     String         @map("organisation_id") @db.Uuid
+  allocationId       String         @map("allocation_id") @db.Uuid
+  datasetId          String         @map("dataset_id") @db.Uuid
+  factorId           String         @map("factor_id") @db.Uuid
+  factorYear         Int            @map("factor_year")
+  factorValue        Decimal        @map("factor_value") @db.Decimal(20, 12)
+  factorUnit         FactorUnit     @map("factor_unit")
+  scope              EmissionScope
+  calorificBasis     CalorificBasis @map("calorific_basis")
+  activityKwh        Decimal        @map("activity_kwh") @db.Decimal(20, 6)
+  emissionsKgco2e    Decimal        @map("emissions_kgco2e") @db.Decimal(20, 6)
+  methodologyVersion String         @map("methodology_version") @db.VarChar(40)
+  calculatedAt       DateTime       @default(now()) @map("calculated_at") @db.Timestamptz(6)
+
+  organisation Organisation          @relation(fields: [organisationId], references: [id], onDelete: Cascade)
+  allocation   CalendarAllocation    @relation(fields: [organisationId, allocationId], references: [organisationId, id], onDelete: Cascade)
+  dataset      EmissionFactorDataset @relation(fields: [datasetId], references: [id], onDelete: Restrict)
+  factor       EmissionFactor        @relation(fields: [datasetId, factorId], references: [datasetId, id], onDelete: Restrict)
+
+  @@unique([allocationId, factorId, methodologyVersion], map: "uq_emission_calculations_inputs")
+  @@index([organisationId, calculatedAt(sort: Desc)], map: "ix_emission_calculations_org_time")
+  @@map("emission_calculations")
+  @@schema("greenledger")
+}
+
+model Baseline {
+  id                           String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organisationId               String         @map("organisation_id") @db.Uuid
+  periodStart                  DateTime       @map("period_start") @db.Date
+  periodEnd                    DateTime       @map("period_end") @db.Date
+  status                       BaselineStatus @default(NOT_READY)
+  qualitySnapshot              Json           @map("quality_snapshot") @db.JsonB
+  qualitySnapshotSchemaVersion String         @map("quality_snapshot_schema_version") @db.VarChar(40)
+  inputFingerprint             String         @map("input_fingerprint") @db.Char(64)
+  disclosedLimitations         Json           @default("[]") @map("disclosed_limitations") @db.JsonB
+  allocationMethodVersion      String         @map("allocation_method_version") @db.VarChar(40)
+  calculationMethodVersion     String         @map("calculation_method_version") @db.VarChar(40)
+  activatedByMembershipId      String?        @map("activated_by_membership_id") @db.Uuid
+  activatedAt                  DateTime?      @map("activated_at") @db.Timestamptz(6)
+  supersedesBaselineId         String?        @map("supersedes_baseline_id") @db.Uuid
+  changeReason                 String?        @map("change_reason") @db.Text
+  createdAt                    DateTime       @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  organisation       Organisation            @relation(fields: [organisationId], references: [id], onDelete: Cascade)
+  activatedBy        Membership?             @relation("BaselineActivatedBy", fields: [activatedByMembershipId], references: [id], onDelete: SetNull)
+  supersedesBaseline Baseline?               @relation("BaselineSupersession", fields: [organisationId, supersedesBaselineId], references: [organisationId, id], onDelete: Restrict)
+  supersededBy       Baseline[]              @relation("BaselineSupersession")
+  factorDatasets     BaselineFactorDataset[]
+  allocations        BaselineAllocation[]
+  reportSnapshots    ReportSnapshot[]
+
+  @@unique([organisationId, id], map: "uq_baselines_org_id")
+  @@unique([organisationId], map: "uq_baselines_active_org", where: raw("\"status\" = 'ACTIVE_LOCKED'"))
+  @@unique([organisationId], map: "uq_baselines_open_candidate_org", where: raw("\"status\" IN ('NOT_READY', 'READY', 'CHANGE_PROPOSED')"))
+  @@index([organisationId, createdAt(sort: Desc)], map: "ix_baselines_org_created")
+  @@map("baselines")
+  @@schema("greenledger")
+}
+
+model BaselineFactorDataset {
+  organisationId String @map("organisation_id") @db.Uuid
+  baselineId     String @map("baseline_id") @db.Uuid
+  datasetId      String @map("dataset_id") @db.Uuid
+
+  organisation Organisation          @relation(fields: [organisationId], references: [id], onDelete: Cascade)
+  baseline     Baseline              @relation(fields: [organisationId, baselineId], references: [organisationId, id], onDelete: Cascade)
+  dataset      EmissionFactorDataset @relation(fields: [datasetId], references: [id], onDelete: Restrict)
+
+  @@id([baselineId, datasetId])
+  @@index([organisationId, baselineId], map: "ix_baseline_factor_datasets_org_baseline")
+  @@map("baseline_factor_datasets")
+  @@schema("greenledger")
+}
+
+model BaselineAllocation {
+  organisationId String   @map("organisation_id") @db.Uuid
+  baselineId     String   @map("baseline_id") @db.Uuid
+  allocationId   String   @map("allocation_id") @db.Uuid
+  includedAt     DateTime @default(now()) @map("included_at") @db.Timestamptz(6)
+
+  organisation Organisation       @relation(fields: [organisationId], references: [id], onDelete: Cascade)
+  baseline     Baseline           @relation(fields: [organisationId, baselineId], references: [organisationId, id], onDelete: Cascade)
+  allocation   CalendarAllocation @relation(fields: [organisationId, allocationId], references: [organisationId, id], onDelete: Restrict)
+
+  @@id([baselineId, allocationId])
+  @@index([organisationId, baselineId], map: "ix_baseline_allocations_org_baseline")
+  @@map("baseline_allocations")
+  @@schema("greenledger")
+}
+
+model TemporaryImportUpload {
+  id                      String                @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organisationId          String                @map("organisation_id") @db.Uuid
+  uploadedByMembershipId  String                @map("uploaded_by_membership_id") @db.Uuid
+  originalFilename        String                @map("original_filename") @db.VarChar(255)
+  templateVersion         String                @map("template_version") @db.VarChar(40)
+  candidateSchemaVersion  String                @map("candidate_schema_version") @db.VarChar(40)
+  checksum                String?               @db.Char(64)
+  storageObjectKey        String                @unique(map: "uq_temporary_imports_storage_key") @map("storage_object_key") @db.VarChar(500)
+  fileSizeBytes           Int?                  @map("file_size_bytes")
+  status                  TemporaryImportStatus @default(CREATED)
+  totalRowCount           Int?                  @map("total_row_count")
+  validCount              Int                   @default(0) @map("valid_count")
+  invalidCount            Int                   @default(0) @map("invalid_count")
+  confirmedDuplicateCount Int                   @default(0) @map("confirmed_duplicate_count")
+  probableDuplicateCount  Int                   @default(0) @map("probable_duplicate_count")
+  overlapCount            Int                   @default(0) @map("overlap_count")
+  committedBatchId        String?               @map("committed_batch_id") @db.Uuid
+  lastSafeErrorCode       String?               @map("last_safe_error_code") @db.VarChar(80)
+  expiresAt               DateTime              @map("expires_at") @db.Timestamptz(6)
+  validationStartedAt     DateTime?             @map("validation_started_at") @db.Timestamptz(6)
+  validationCompletedAt   DateTime?             @map("validation_completed_at") @db.Timestamptz(6)
+  commitStartedAt         DateTime?             @map("commit_started_at") @db.Timestamptz(6)
+  committedAt             DateTime?             @map("committed_at") @db.Timestamptz(6)
+  cancelledAt             DateTime?             @map("cancelled_at") @db.Timestamptz(6)
+  cleanupRequestedAt      DateTime?             @map("cleanup_requested_at") @db.Timestamptz(6)
+  createdAt               DateTime              @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt               DateTime              @updatedAt @map("updated_at") @db.Timestamptz(6)
+  version                 Int                   @default(1)
+
+  organisation   Organisation      @relation(fields: [organisationId], references: [id], onDelete: Cascade)
+  uploadedBy     Membership        @relation("TemporaryImportUploadedBy", fields: [uploadedByMembershipId], references: [id], onDelete: Restrict)
+  committedBatch ImportBatch?      @relation(fields: [organisationId, committedBatchId], references: [organisationId, id], onDelete: Restrict)
+  rowResults     ImportRowResult[]
+
+  @@unique([organisationId, id], map: "uq_temporary_imports_org_id")
+  @@index([status, expiresAt], map: "ix_temporary_imports_status_expiry")
+  @@index([organisationId, checksum], map: "ix_temporary_imports_org_checksum")
+  @@map("temporary_import_uploads")
+  @@schema("greenledger")
+}
+
+model ImportRowResult {
+  id                       String                  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organisationId           String                  @map("organisation_id") @db.Uuid
+  temporaryUploadId        String                  @map("temporary_upload_id") @db.Uuid
+  rowNumber                Int                     @map("row_number")
+  classification           ImportRowClassification
+  errorCodes               Json                    @map("error_codes") @db.JsonB
+  normalisedCandidate      Json?                   @map("normalised_candidate") @db.JsonB
+  formulaNeutralisedFields Json                    @default("[]") @map("formula_neutralised_fields") @db.JsonB
+  existingRecordId         String?                 @map("existing_record_id") @db.Uuid
+  expiresAt                DateTime                @map("expires_at") @db.Timestamptz(6)
+  createdAt                DateTime                @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  organisation    Organisation          @relation(fields: [organisationId], references: [id], onDelete: Cascade)
+  temporaryUpload TemporaryImportUpload @relation(fields: [organisationId, temporaryUploadId], references: [organisationId, id], onDelete: Cascade)
+  existingRecord  EnergyRecord?         @relation("ImportRowExistingRecord", fields: [organisationId, existingRecordId], references: [organisationId, id], onDelete: Cascade)
+
+  @@unique([temporaryUploadId, rowNumber], map: "uq_import_row_results_upload_row")
+  @@index([organisationId, classification], map: "ix_import_row_results_org_classification")
+  @@index([expiresAt], map: "ix_import_row_results_expiry")
+  @@map("import_row_results")
+  @@schema("greenledger")
+}
+
+model ImportBatch {
+  id                      String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organisationId          String   @map("organisation_id") @db.Uuid
+  committedByMembershipId String   @map("committed_by_membership_id") @db.Uuid
+  originalFilename        String   @map("original_filename") @db.VarChar(255)
+  templateVersion         String   @map("template_version") @db.VarChar(40)
+  checksum                String   @db.Char(64)
+  idempotencyKey          String   @map("idempotency_key") @db.VarChar(100)
+  validCount              Int      @map("valid_count")
+  invalidCount            Int      @map("invalid_count")
+  confirmedDuplicateCount Int      @map("confirmed_duplicate_count")
+  probableDuplicateCount  Int      @map("probable_duplicate_count")
+  overlapCount            Int      @map("overlap_count")
+  errorCategoryCounts     Json     @map("error_category_counts") @db.JsonB
+  committedAt             DateTime @default(now()) @map("committed_at") @db.Timestamptz(6)
+
+  organisation     Organisation            @relation(fields: [organisationId], references: [id], onDelete: Cascade)
+  committedBy      Membership              @relation("ImportBatchCommittedBy", fields: [committedByMembershipId], references: [id], onDelete: Restrict)
+  energyRecords    EnergyRecord[]
+  temporaryUploads TemporaryImportUpload[]
+
+  @@unique([organisationId, id], map: "uq_import_batches_org_id")
+  @@unique([organisationId, idempotencyKey], map: "uq_import_batches_org_idempotency")
+  @@unique([organisationId, checksum], map: "uq_import_batches_org_checksum")
+  @@index([organisationId, committedAt(sort: Desc)], map: "ix_import_batches_org_committed")
+  @@map("import_batches")
+  @@schema("greenledger")
+}
+
+model UsageAnomaly {
+  id                          String                  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organisationId              String                  @map("organisation_id") @db.Uuid
+  energyType                  EnergyType              @map("energy_type")
+  periodStart                 DateTime                @map("period_start") @db.Date
+  periodEnd                   DateTime                @map("period_end") @db.Date
+  comparisonMethod            AnomalyComparisonMethod @map("comparison_method")
+  currentKwh                  Decimal                 @map("current_kwh") @db.Decimal(20, 6)
+  currentCoveredDays          Int                     @map("current_covered_days")
+  currentKwhPerDay            Decimal                 @map("current_kwh_per_day") @db.Decimal(20, 6)
+  comparisonKwh               Decimal                 @map("comparison_kwh") @db.Decimal(20, 6)
+  comparisonCoveredDays       Int                     @map("comparison_covered_days")
+  comparisonKwhPerDay         Decimal                 @map("comparison_kwh_per_day") @db.Decimal(20, 6)
+  differencePercent           Decimal                 @map("difference_percent") @db.Decimal(12, 6)
+  thresholdPercent            Decimal                 @default(20) @map("threshold_percent") @db.Decimal(5, 2)
+  direction                   AnomalyDirection
+  confidence                  AnomalyConfidence
+  algorithmVersion            String                  @map("algorithm_version") @db.VarChar(40)
+  inputFingerprint            String                  @map("input_fingerprint") @db.Char(64)
+  evidenceSnapshot            Json                    @map("evidence_snapshot") @db.JsonB
+  status                      AnomalyStatus           @default(OPEN)
+  statusChangedByMembershipId String?                 @map("status_changed_by_membership_id") @db.Uuid
+  statusChangedAt             DateTime?               @map("status_changed_at") @db.Timestamptz(6)
+  statusReason                String?                 @map("status_reason") @db.Text
+  supersedesAnomalyId         String?                 @map("supersedes_anomaly_id") @db.Uuid
+  detectedAt                  DateTime                @default(now()) @map("detected_at") @db.Timestamptz(6)
+
+  organisation       Organisation        @relation(fields: [organisationId], references: [id], onDelete: Cascade)
+  statusChangedBy    Membership?         @relation("AnomalyStatusChangedBy", fields: [statusChangedByMembershipId], references: [id], onDelete: SetNull)
+  supersedesAnomaly  UsageAnomaly?       @relation("AnomalySupersession", fields: [organisationId, supersedesAnomalyId], references: [organisationId, id], onDelete: Restrict)
+  supersededBy       UsageAnomaly[]      @relation("AnomalySupersession")
+  investigationNotes InvestigationNote[]
+  recommendations    Recommendation[]
+
+  @@unique([organisationId, id], map: "uq_usage_anomalies_org_id")
+  @@unique([organisationId, energyType, periodStart, periodEnd, algorithmVersion, inputFingerprint], map: "uq_usage_anomalies_inputs")
+  @@index([organisationId, periodEnd(sort: Desc), status], map: "ix_usage_anomalies_org_period_status")
+  @@map("usage_anomalies")
+  @@schema("greenledger")
+}
+
+model InvestigationNote {
+  id                 String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organisationId     String   @map("organisation_id") @db.Uuid
+  anomalyId          String   @map("anomaly_id") @db.Uuid
+  authorMembershipId String   @map("author_membership_id") @db.Uuid
+  supersedesNoteId   String?  @map("supersedes_note_id") @db.Uuid
+  noteText           String   @map("note_text") @db.Text
+  createdAt          DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  organisation   Organisation        @relation(fields: [organisationId], references: [id], onDelete: Cascade)
+  anomaly        UsageAnomaly        @relation(fields: [organisationId, anomalyId], references: [organisationId, id], onDelete: Cascade)
+  author         Membership          @relation("InvestigationNoteAuthor", fields: [authorMembershipId], references: [id], onDelete: Restrict)
+  supersedesNote InvestigationNote?  @relation("InvestigationNoteCorrection", fields: [organisationId, supersedesNoteId], references: [organisationId, id], onDelete: Restrict)
+  correctedBy    InvestigationNote[] @relation("InvestigationNoteCorrection")
+
+  @@unique([organisationId, id], map: "uq_investigation_notes_org_id")
+  @@index([organisationId, createdAt(sort: Desc)], map: "ix_investigation_notes_org_created")
+  @@map("investigation_notes")
+  @@schema("greenledger")
+}
+
+model RecommendationSet {
+  id               String                  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organisationId   String                  @map("organisation_id") @db.Uuid
+  periodStart      DateTime                @map("period_start") @db.Date
+  periodEnd        DateTime                @map("period_end") @db.Date
+  ruleSetVersion   String                  @map("rule_set_version") @db.VarChar(40)
+  inputFingerprint String                  @map("input_fingerprint") @db.Char(64)
+  status           RecommendationSetStatus @default(ACTIVE)
+  generatedAt      DateTime                @default(now()) @map("generated_at") @db.Timestamptz(6)
+  supersededAt     DateTime?               @map("superseded_at") @db.Timestamptz(6)
+
+  organisation    Organisation           @relation(fields: [organisationId], references: [id], onDelete: Cascade)
+  recommendations Recommendation[]
+  aiRequests      AiEnhancementRequest[]
+
+  @@unique([organisationId, id], map: "uq_recommendation_sets_org_id")
+  @@unique([organisationId, periodStart, periodEnd, ruleSetVersion, inputFingerprint], map: "uq_recommendation_sets_inputs")
+  @@unique([organisationId, periodStart, periodEnd], map: "uq_recommendation_sets_active_period", where: raw("\"status\" = 'ACTIVE'"))
+  @@index([organisationId, periodEnd(sort: Desc), status], map: "ix_recommendation_sets_org_period_status")
+  @@map("recommendation_sets")
+  @@schema("greenledger")
+}
+
+model Recommendation {
+  id                  String                 @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organisationId      String                 @map("organisation_id") @db.Uuid
+  recommendationSetId String                 @map("recommendation_set_id") @db.Uuid
+  anomalyId           String?                @map("anomaly_id") @db.Uuid
+  ruleId              String                 @map("rule_id") @db.VarChar(100)
+  triggerFingerprint  String                 @map("trigger_fingerprint") @db.Char(64)
+  title               String                 @db.VarChar(180)
+  actionText          String                 @map("action_text") @db.Text
+  evidenceSnapshot    Json                   @map("evidence_snapshot") @db.JsonB
+  limitationText      String                 @map("limitation_text") @db.Text
+  priority            RecommendationPriority
+  generatedAt         DateTime               @default(now()) @map("generated_at") @db.Timestamptz(6)
+
+  organisation      Organisation                @relation(fields: [organisationId], references: [id], onDelete: Cascade)
+  recommendationSet RecommendationSet           @relation(fields: [organisationId, recommendationSetId], references: [organisationId, id], onDelete: Cascade)
+  anomaly           UsageAnomaly?               @relation(fields: [organisationId, anomalyId], references: [organisationId, id], onDelete: Restrict)
+  enhancements      RecommendationEnhancement[]
+
+  @@unique([organisationId, id], map: "uq_recommendations_org_id")
+  @@unique([recommendationSetId, ruleId, triggerFingerprint], map: "uq_recommendations_set_rule_trigger")
+  @@index([organisationId, recommendationSetId, priority], map: "ix_recommendations_org_set_priority")
+  @@map("recommendations")
+  @@schema("greenledger")
+}
+
+model AiEnhancementRequest {
+  id                        String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organisationId            String          @map("organisation_id") @db.Uuid
+  recommendationSetId       String          @map("recommendation_set_id") @db.Uuid
+  requestedByMembershipId   String          @map("requested_by_membership_id") @db.Uuid
+  provider                  String          @db.VarChar(80)
+  modelId                   String          @map("model_id") @db.VarChar(160)
+  promptVersion             String          @map("prompt_version") @db.VarChar(40)
+  ruleSetVersion            String          @map("rule_set_version") @db.VarChar(40)
+  minimisationSchemaVersion String          @map("minimisation_schema_version") @db.VarChar(40)
+  outputSchemaVersion       String          @map("output_schema_version") @db.VarChar(40)
+  inputPayload              Json            @map("input_payload") @db.JsonB
+  inputHash                 String          @map("input_hash") @db.Char(64)
+  requestFingerprint        String          @map("request_fingerprint") @db.Char(64)
+  validatedOutput           Json?           @map("validated_output") @db.JsonB
+  status                    AiRequestStatus @default(REQUESTED)
+  inputTokens               Int?            @map("input_tokens")
+  outputTokens              Int?            @map("output_tokens")
+  failureCode               String?         @map("failure_code") @db.VarChar(80)
+  requestedAt               DateTime        @default(now()) @map("requested_at") @db.Timestamptz(6)
+  startedAt                 DateTime?       @map("started_at") @db.Timestamptz(6)
+  completedAt               DateTime?       @map("completed_at") @db.Timestamptz(6)
+
+  organisation      Organisation                @relation(fields: [organisationId], references: [id], onDelete: Cascade)
+  recommendationSet RecommendationSet           @relation(fields: [organisationId, recommendationSetId], references: [organisationId, id], onDelete: Cascade)
+  requestedBy       Membership                  @relation("AiRequestRequestedBy", fields: [requestedByMembershipId], references: [id], onDelete: Restrict)
+  enhancements      RecommendationEnhancement[]
+
+  @@unique([organisationId, id], map: "uq_ai_requests_org_id")
+  @@unique([organisationId, recommendationSetId], map: "uq_ai_requests_recommendation_set")
+  @@unique([organisationId, requestFingerprint], map: "uq_ai_requests_org_fingerprint")
+  @@index([organisationId, requestedAt(sort: Desc)], map: "ix_ai_requests_org_requested")
+  @@map("ai_enhancement_requests")
+  @@schema("greenledger")
+}
+
+model RecommendationEnhancement {
+  id                      String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organisationId          String            @map("organisation_id") @db.Uuid
+  requestId               String            @map("request_id") @db.Uuid
+  recommendationId        String            @map("recommendation_id") @db.Uuid
+  refinedTitle            String?           @map("refined_title") @db.VarChar(180)
+  refinedActionText       String            @map("refined_action_text") @db.Text
+  suggestedInvestigations Json              @map("suggested_investigations") @db.JsonB
+  limitationText          String            @map("limitation_text") @db.Text
+  status                  EnhancementStatus @default(AVAILABLE)
+  acceptedByMembershipId  String?           @map("accepted_by_membership_id") @db.Uuid
+  acceptedAt              DateTime?         @map("accepted_at") @db.Timestamptz(6)
+  dismissedByMembershipId String?           @map("dismissed_by_membership_id") @db.Uuid
+  dismissedAt             DateTime?         @map("dismissed_at") @db.Timestamptz(6)
+  createdAt               DateTime          @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  organisation   Organisation         @relation(fields: [organisationId], references: [id], onDelete: Cascade)
+  request        AiEnhancementRequest @relation(fields: [organisationId, requestId], references: [organisationId, id], onDelete: Cascade)
+  recommendation Recommendation       @relation(fields: [organisationId, recommendationId], references: [organisationId, id], onDelete: Cascade)
+  acceptedBy     Membership?          @relation("EnhancementAcceptedBy", fields: [acceptedByMembershipId], references: [id], onDelete: SetNull)
+  dismissedBy    Membership?          @relation("EnhancementDismissedBy", fields: [dismissedByMembershipId], references: [id], onDelete: SetNull)
+
+  @@unique([requestId, recommendationId], map: "uq_recommendation_enhancements_request_rec")
+  @@unique([recommendationId], map: "uq_recommendation_enhancements_accepted", where: raw("\"status\" = 'ACCEPTED'"))
+  @@index([organisationId, status], map: "ix_recommendation_enhancements_org_status")
+  @@map("recommendation_enhancements")
+  @@schema("greenledger")
+}
+
+model ReportSnapshot {
+  id                       String                  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organisationId           String                  @map("organisation_id") @db.Uuid
+  baselineId               String?                 @map("baseline_id") @db.Uuid
+  createdByMembershipId    String                  @map("created_by_membership_id") @db.Uuid
+  periodStart              DateTime                @map("period_start") @db.Date
+  periodEnd                DateTime                @map("period_end") @db.Date
+  periodType               ReportPeriodType        @map("period_type")
+  dataScope                ReportSnapshotDataScope @map("data_scope")
+  isConfidential           Boolean                 @default(false) @map("is_confidential")
+  snapshotPayload          Json                    @map("snapshot_payload") @db.JsonB
+  snapshotSchemaVersion    String                  @map("snapshot_schema_version") @db.VarChar(40)
+  canonicalPayloadChecksum String                  @map("canonical_payload_checksum") @db.Char(64)
+  allocationMethodVersion  String                  @map("allocation_method_version") @db.VarChar(40)
+  calculationMethodVersion String                  @map("calculation_method_version") @db.VarChar(40)
+  idempotencyKey           String                  @map("idempotency_key") @db.VarChar(100)
+  createdAt                DateTime                @default(now()) @map("created_at") @db.Timestamptz(6)
+  previewExpiresAt         DateTime                @map("preview_expires_at") @db.Timestamptz(6)
+  retainedAt               DateTime?               @map("retained_at") @db.Timestamptz(6)
+
+  organisation Organisation   @relation(fields: [organisationId], references: [id], onDelete: Cascade)
+  baseline     Baseline?      @relation(fields: [organisationId, baselineId], references: [organisationId, id], onDelete: Restrict)
+  createdBy    Membership     @relation("ReportSnapshotCreatedBy", fields: [createdByMembershipId], references: [id], onDelete: Restrict)
+  exports      ReportExport[]
+
+  @@unique([organisationId, id], map: "uq_report_snapshots_org_id")
+  @@unique([organisationId, idempotencyKey], map: "uq_report_snapshots_org_idempotency")
+  @@index([organisationId, createdAt(sort: Desc)], map: "ix_report_snapshots_org_created")
+  @@index([retainedAt, previewExpiresAt], map: "ix_report_snapshots_retention")
+  @@map("report_snapshots")
+  @@schema("greenledger")
+}
+
+model ReportExport {
+  id                      String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organisationId          String             @map("organisation_id") @db.Uuid
+  snapshotId              String             @map("snapshot_id") @db.Uuid
+  requestedByMembershipId String             @map("requested_by_membership_id") @db.Uuid
+  format                  ReportExportFormat
+  status                  ExportStatus       @default(QUEUED)
+  idempotencyKey          String             @map("idempotency_key") @db.VarChar(100)
+  attemptCount            Int                @default(0) @map("attempt_count")
+  regeneratedFromExportId String?            @map("regenerated_from_export_id") @db.Uuid
+  filename                String?            @db.VarChar(255)
+  contentType             String?            @map("content_type") @db.VarChar(100)
+  storageObjectKey        String?            @unique(map: "uq_report_exports_storage_key") @map("storage_object_key") @db.VarChar(500)
+  fileChecksum            String?            @map("file_checksum") @db.Char(64)
+  fileSizeBytes           Int?               @map("file_size_bytes")
+  safeFailureCode         String?            @map("safe_failure_code") @db.VarChar(80)
+  requestedAt             DateTime           @default(now()) @map("requested_at") @db.Timestamptz(6)
+  generationStartedAt     DateTime?          @map("generation_started_at") @db.Timestamptz(6)
+  completedAt             DateTime?          @map("completed_at") @db.Timestamptz(6)
+  expiresAt               DateTime?          @map("expires_at") @db.Timestamptz(6)
+  cleanedAt               DateTime?          @map("cleaned_at") @db.Timestamptz(6)
+
+  organisation          Organisation   @relation(fields: [organisationId], references: [id], onDelete: Cascade)
+  snapshot              ReportSnapshot @relation(fields: [organisationId, snapshotId], references: [organisationId, id], onDelete: Cascade)
+  requestedBy           Membership     @relation("ReportExportRequestedBy", fields: [requestedByMembershipId], references: [id], onDelete: Restrict)
+  regeneratedFromExport ReportExport?  @relation("ReportExportRegeneration", fields: [organisationId, regeneratedFromExportId], references: [organisationId, id], onDelete: Restrict)
+  regeneratedExports    ReportExport[] @relation("ReportExportRegeneration")
+
+  @@unique([organisationId, id], map: "uq_report_exports_org_id")
+  @@unique([organisationId, idempotencyKey], map: "uq_report_exports_org_idempotency")
+  @@index([snapshotId, requestedAt(sort: Desc)], map: "ix_report_exports_snapshot_requested")
+  @@index([status, expiresAt], map: "ix_report_exports_status_expiry")
+  @@map("report_exports")
+  @@schema("greenledger")
+}
+
+model AuditEvent {
+  id                      String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organisationId          String         @map("organisation_id") @db.Uuid
+  actorType               AuditActorType @map("actor_type")
+  actorMembershipId       String?        @map("actor_membership_id") @db.Uuid
+  actorIdentifierSnapshot String         @map("actor_identifier_snapshot") @db.VarChar(160)
+  category                AuditCategory
+  action                  String         @db.VarChar(120)
+  targetType              String         @map("target_type") @db.VarChar(80)
+  targetId                String?        @map("target_id") @db.Uuid
+  reason                  String?        @db.Text
+  safeContext             Json           @default("{}") @map("safe_context") @db.JsonB
+  correlationId           String?        @map("correlation_id") @db.Uuid
+  occurredAt              DateTime       @default(now()) @map("occurred_at") @db.Timestamptz(6)
+
+  organisation Organisation @relation(fields: [organisationId], references: [id], onDelete: Cascade)
+  actor        Membership?  @relation("AuditEventActor", fields: [actorMembershipId], references: [id], onDelete: SetNull)
+
+  @@unique([organisationId, id], map: "uq_audit_events_org_id")
+  @@index([organisationId, occurredAt(sort: Desc)], map: "ix_audit_events_org_occurred")
+  @@index([organisationId, category, occurredAt(sort: Desc)], map: "ix_audit_events_org_category_time")
+  @@index([organisationId, targetType, targetId], map: "ix_audit_events_org_target")
+  @@map("audit_events")
+  @@schema("greenledger")
+}
+
+model OrganisationDataExport {
+  id                      String                  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organisationId          String                  @map("organisation_id") @db.Uuid
+  closureId               String?                 @map("closure_id") @db.Uuid
+  requestedByMembershipId String                  @map("requested_by_membership_id") @db.Uuid
+  exportScope             OrganisationExportScope @default(STANDARD) @map("export_scope")
+  formatVersion           String                  @map("format_version") @db.VarChar(40)
+  contentType             String                  @default("application/zip") @map("content_type") @db.VarChar(100)
+  status                  ExportStatus            @default(QUEUED)
+  idempotencyKey          String                  @map("idempotency_key") @db.VarChar(100)
+  attemptCount            Int                     @default(0) @map("attempt_count")
+  filename                String?                 @db.VarChar(255)
+  storageObjectKey        String?                 @unique(map: "uq_org_data_exports_storage_key") @map("storage_object_key") @db.VarChar(500)
+  fileChecksum            String?                 @map("file_checksum") @db.Char(64)
+  fileSizeBytes           Int?                    @map("file_size_bytes")
+  safeFailureCode         String?                 @map("safe_failure_code") @db.VarChar(80)
+  requestedAt             DateTime                @default(now()) @map("requested_at") @db.Timestamptz(6)
+  generationStartedAt     DateTime?               @map("generation_started_at") @db.Timestamptz(6)
+  completedAt             DateTime?               @map("completed_at") @db.Timestamptz(6)
+  expiresAt               DateTime?               @map("expires_at") @db.Timestamptz(6)
+  cleanedAt               DateTime?               @map("cleaned_at") @db.Timestamptz(6)
+
+  organisation Organisation         @relation(fields: [organisationId], references: [id], onDelete: Cascade)
+  closure      OrganisationClosure? @relation(fields: [organisationId, closureId], references: [organisationId, id], onDelete: Restrict)
+  requestedBy  Membership           @relation("OrganisationDataExportRequestedBy", fields: [requestedByMembershipId], references: [id], onDelete: Restrict)
+
+  @@unique([organisationId, idempotencyKey], map: "uq_org_data_exports_org_idempotency")
+  @@index([organisationId, requestedAt(sort: Desc)], map: "ix_org_data_exports_org_requested")
+  @@index([status, expiresAt], map: "ix_org_data_exports_status_expiry")
+  @@map("organisation_data_exports")
+  @@schema("greenledger")
+}
+
+model OrganisationClosure {
+  id                            String                 @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organisationId                String                 @map("organisation_id") @db.Uuid
+  requestedByMembershipId       String?                @map("requested_by_membership_id") @db.Uuid
+  requestedByIdentifierSnapshot String                 @map("requested_by_identifier_snapshot") @db.VarChar(160)
+  reactivatedByMembershipId     String?                @map("reactivated_by_membership_id") @db.Uuid
+  internalApprovalConfirmed     Boolean                @map("internal_approval_confirmed")
+  identityReconfirmedAt         DateTime               @map("identity_reconfirmed_at") @db.Timestamptz(6)
+  mfaVerifiedAt                 DateTime?              @map("mfa_verified_at") @db.Timestamptz(6)
+  confirmationPhraseVersion     String                 @map("confirmation_phrase_version") @db.VarChar(40)
+  status                        ClosureStatus          @default(RECOVERY_OPEN)
+  requestedAt                   DateTime               @default(now()) @map("requested_at") @db.Timestamptz(6)
+  recoverableUntil              DateTime               @map("recoverable_until") @db.Timestamptz(6)
+  finalExportCompletedAt        DateTime?              @map("final_export_completed_at") @db.Timestamptz(6)
+  reactivatedAt                 DateTime?              @map("reactivated_at") @db.Timestamptz(6)
+  liveDataDeletedAt             DateTime?              @map("live_data_deleted_at") @db.Timestamptz(6)
+  backupsExpireBy               DateTime?              @map("backups_expire_by") @db.Timestamptz(6)
+  backupsExpiredAt              DateTime?              @map("backups_expired_at") @db.Timestamptz(6)
+  exceptionScope                ClosureExceptionScope? @map("exception_scope")
+  exceptionReason               String?                @map("exception_reason") @db.Text
+  exceptionApprovedAt           DateTime?              @map("exception_approved_at") @db.Timestamptz(6)
+  exceptionExpiresAt            DateTime?              @map("exception_expires_at") @db.Timestamptz(6)
+  exceptionClearedAt            DateTime?              @map("exception_cleared_at") @db.Timestamptz(6)
+  supportReference              String                 @unique(map: "uq_org_closures_support_reference") @map("support_reference") @db.VarChar(80)
+  createdAt                     DateTime               @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt                     DateTime               @updatedAt @map("updated_at") @db.Timestamptz(6)
+  version                       Int                    @default(1)
+
+  organisation  Organisation             @relation(fields: [organisationId], references: [id], onDelete: Restrict)
+  requestedBy   Membership?              @relation("OrganisationClosureRequestedBy", fields: [requestedByMembershipId], references: [id], onDelete: SetNull)
+  reactivatedBy Membership?              @relation("OrganisationClosureReactivatedBy", fields: [reactivatedByMembershipId], references: [id], onDelete: SetNull)
+  finalExports  OrganisationDataExport[]
+
+  @@unique([organisationId, id], map: "uq_org_closures_org_id")
+  @@unique([organisationId], map: "uq_org_closures_open_org", where: raw("\"status\" IN ('RECOVERY_OPEN', 'LIVE_DATA_DELETED', 'BACKUP_RETENTION', 'EXCEPTION_ACTIVE')"))
+  @@index([status, recoverableUntil], map: "ix_org_closures_status_recoverable")
+  @@map("organisation_closures")
+  @@schema("greenledger")
+}
+
+model ScheduledJobRun {
+  id                 String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  jobName            String             @map("job_name") @db.VarChar(80)
+  scheduledFor       DateTime           @map("scheduled_for") @db.Timestamptz(6)
+  attemptNumber      Int                @default(1) @map("attempt_number")
+  idempotencyKey     String             @unique(map: "uq_scheduled_job_runs_idempotency") @map("idempotency_key") @db.VarChar(140)
+  releaseVersion     String             @map("release_version") @db.VarChar(80)
+  status             ScheduledJobStatus @default(RUNNING)
+  processedCount     Int                @default(0) @map("processed_count")
+  succeededCount     Int                @default(0) @map("succeeded_count")
+  skippedCount       Int                @default(0) @map("skipped_count")
+  failedCount        Int                @default(0) @map("failed_count")
+  safeErrorCodes     Json               @default("[]") @map("safe_error_codes") @db.JsonB
+  correlationId      String             @map("correlation_id") @db.Uuid
+  recoveredFromRunId String?            @unique(map: "uq_scheduled_job_runs_recovered_from") @map("recovered_from_run_id") @db.Uuid
+  startedAt          DateTime           @default(now()) @map("started_at") @db.Timestamptz(6)
+  heartbeatAt        DateTime           @default(now()) @map("heartbeat_at") @db.Timestamptz(6)
+  finishedAt         DateTime?          @map("finished_at") @db.Timestamptz(6)
+
+  recoveredFrom ScheduledJobRun? @relation("ScheduledJobRecovery", fields: [recoveredFromRunId], references: [id], onDelete: Restrict)
+  recoveryRun   ScheduledJobRun? @relation("ScheduledJobRecovery")
+
+  @@unique([jobName, scheduledFor, attemptNumber], map: "uq_scheduled_job_runs_schedule_attempt")
+  @@index([jobName, startedAt(sort: Desc)], map: "ix_scheduled_job_runs_name_started")
+  @@index([status, startedAt], map: "ix_scheduled_job_runs_status_started")
+  @@map("scheduled_job_runs")
+  @@schema("greenledger")
+}
+
+model RateLimitBucket {
+  id              String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  scopeType       RateLimitScope     @map("scope_type")
+  scopeId         String             @map("scope_id") @db.Uuid
+  operation       RateLimitOperation
+  windowStartedAt DateTime           @map("window_started_at") @db.Timestamptz(6)
+  windowEndsAt    DateTime           @map("window_ends_at") @db.Timestamptz(6)
+  requestCount    Int                @default(0) @map("request_count")
+  expiresAt       DateTime           @map("expires_at") @db.Timestamptz(6)
+  createdAt       DateTime           @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime           @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@unique([scopeType, scopeId, operation, windowStartedAt], map: "uq_rate_limit_buckets_scope_operation_window")
+  @@index([expiresAt], map: "ix_rate_limit_buckets_expiry")
+  @@map("rate_limit_buckets")
+  @@schema("greenledger")
+}
